@@ -1,0 +1,946 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "Hearthstone Caller",
+  "category": "variantcalling",
+  "source": {
+    "files": [
+      "build.sh",
+      "caller.cpp",
+      "run.sh"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "alignments",
+      "label": "Aligned reads",
+      "format": "BAM",
+      "read": true
+    },
+    {
+      "id": "reference",
+      "label": "Reference",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "load",
+      "title": "Load chr20 and platform",
+      "detail": "Read chr20 FASTA and BAM header; select Illumina, PacBio or ONT, defaulting to Illumina.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "reference",
+        "alignments"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            12,
+            12
+          ],
+          "snippet": "exec \"$here/hearthstone\" \"$1\" \"$2\" \"$3\""
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            813,
+            816
+          ],
+          "snippet": "Caller caller(load_chr20(argv[2]));"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "std::ifstream in(path);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            62,
+            62
+          ],
+          "snippet": "active = (name == \"chr20\");"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            66,
+            68
+          ],
+          "snippet": "if (c >= 'a' && c <= 'z') c = static_cast<unsigned char>(c - 'a' + 'A');"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            178,
+            189
+          ],
+          "snippet": "gzFile fp = gzopen(path.c_str(), \"rb\");"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            151,
+            165
+          ],
+          "snippet": "if (p == \"PACBIO\" || p == \"ONT\" || p == \"ILLUMINA\") return p;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            165,
+            165
+          ],
+          "snippet": "return \"ILLUMINA\";"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            203,
+            203
+          ],
+          "snippet": "if (name == \"chr20\") target_id = i;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            223,
+            227
+          ],
+          "snippet": "if (rid == target_id) process_record(block);"
+        }
+      ]
+    },
+    {
+      "id": "pileup",
+      "title": "Filter and count bases",
+      "detail": "Count bases with Q≥13/10/7 (Illumina/PacBio/ONT); trim 4/20 bp for short/long reads.",
+      "methods": [
+        "read_and_base_quality/read_selection/alignment_quality_filters"
+      ],
+      "condition": null,
+      "drops": "unmapped/nonprimary/QC/duplicates",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            370,
+            375
+          ],
+          "snippet": "if (flag & (0x4 | 0x100 | 0x200 | 0x400 | 0x800)) return;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            379,
+            379
+          ],
+          "snippet": "const bool good_map = mapq >= (platform_ == \"ONT\" ? 5 : 10);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            380,
+            380
+          ],
+          "snippet": "const int end_trim = platform_ == \"ILLUMINA\" ? 4 : 20;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            381,
+            381
+          ],
+          "snippet": "const int min_bq = platform_ == \"ILLUMINA\" ? 13 : (platform_ == \"PACBIO\" ? 10 : 7);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            383,
+            384
+          ],
+          "snippet": "overlap_end = next_pos + l_seq;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            397,
+            397
+          ],
+          "snippet": "return q == 255 ? 30 : q;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            410,
+            410
+          ],
+          "snippet": "if (q < end_trim || q >= l_seq - end_trim || r < overlap_end) continue;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            411,
+            411
+          ],
+          "snippet": "if (baseq(q) < min_bq) continue;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            414,
+            415
+          ],
+          "snippet": "sat_inc(pile_[r].count[bi]);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            431,
+            431
+          ],
+          "snippet": "if (static_cast<int>(ins.size()) == len && qsum >= min_bq * len) {"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            447,
+            449
+          ],
+          "snippet": "(baseq(qp - 1) + baseq(qp) >= 2 * min_bq)) {"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            652,
+            652
+          ],
+          "snippet": "if (pos < 0 || l_seq <= 0 || (flag & (0x4 | 0x100 | 0x200 | 0x400 | 0x800))) return;"
+        }
+      ]
+    },
+    {
+      "id": "normalize",
+      "title": "Normalize and tally indels",
+      "detail": "Left-shift CIGAR indels: insertions ≤31 bp, deletions ≤63 bp; rotate inserted motifs and pool counts.",
+      "methods": [
+        "representation_and_merging/allele_normalisation/indel_left_alignment"
+      ],
+      "condition": "If indels",
+      "drops": "insertions >31; deletions >63 bp",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            420,
+            431
+          ],
+          "snippet": "if (len <= 31 && rp > 0 && static_cast<size_t>(rp) < ref_.size() &&"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            437,
+            442
+          ],
+          "snippet": "while (anchor > 0 && ref_[anchor] == ins.back()) {"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            439,
+            439
+          ],
+          "snippet": "std::rotate(ins.begin(), ins.end() - 1, ins.end());"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            447,
+            456
+          ],
+          "snippet": "if (len <= 63 && rp > 0 && static_cast<size_t>(rp + len) <= ref_.size() &&"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            453,
+            454
+          ],
+          "snippet": "ref_[anchor] == ref_[anchor + len]) --anchor;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            473,
+            477
+          ],
+          "snippet": "auto &e = indels_[key];"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            474,
+            474
+          ],
+          "snippet": "sat_inc16(e.count);"
+        }
+      ]
+    },
+    {
+      "id": "indel_candidates",
+      "title": "Screen indel candidates",
+      "detail": "Use flank depth; baseline 2–5 reads, 14–23 % ALT; apply mapping, strand, quality and ONT repeat gates.",
+      "methods": [
+        "candidate_discovery/pileup_thresholds/allele_count_and_fraction_threshold"
+      ],
+      "condition": "If indels",
+      "drops": "indels failing evidence gates",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            487,
+            495
+          ],
+          "snippet": "if (nr > 0) n = std::min(n, nr);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            495,
+            495
+          ],
+          "snippet": "return std::max(n, observed);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            516,
+            533
+          ],
+          "snippet": "if (k < min_count || af < min_af) return false;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            537,
+            537
+          ],
+          "snippet": "if (good < need_good && !(k >= 4 && af >= 0.30)) return false;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            538,
+            538
+          ],
+          "snippet": "if (highq >= 0 && highq < std::min(k, 2) && af < 0.75) return false;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            539,
+            543
+          ],
+          "snippet": "if (forward == 0 || reverse == 0) return false;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            548,
+            565
+          ],
+          "snippet": "if (run >= 8) return e.count >= 6 && af >= 0.35;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            586,
+            587
+          ],
+          "snippet": "if (!pass_indel_candidate(k, e, n)) continue;"
+        }
+      ]
+    },
+    {
+      "id": "haplotypes",
+      "title": "Build local allele sequences",
+      "detail": "For each indel, build reference and single-indel sequences with 20/30-bp flanks (short/long reads).",
+      "methods": [],
+      "condition": "If indels have full flanks",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            580,
+            580
+          ],
+          "snippet": "const uint32_t flank = platform_ == \"ILLUMINA\" ? 20u : 30u;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            590,
+            590
+          ],
+          "snippet": "if (k.pos < flank || uint64_t(allele_end) + flank >= ref_.size()) continue;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            595,
+            595
+          ],
+          "snippet": "c.ref_haplotype = ref_.substr(c.start, c.end - c.start);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            598,
+            603
+          ],
+          "snippet": "c.alt_haplotype = ref_.substr(c.start, k.pos + 1 - c.start) + ins +"
+        }
+      ]
+    },
+    {
+      "id": "realign",
+      "title": "Compare spanning read slices",
+      "detail": "Rescan BAM; strict unit-cost edit-distance wins vote for each allele; band = |length gap|+10 (18 ONT).",
+      "methods": [
+        "local_haplotype_construction/local_realignment/realignment_to_candidate_haplotypes"
+      ],
+      "condition": "If flanks",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            233,
+            235
+          ],
+          "snippet": "if (realign_candidates_.empty()) return;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            626,
+            627
+          ],
+          "snippet": "const int extra = platform_ == \"ONT\" ? 18 : 10;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            637,
+            638
+          ],
+          "snippet": "int substitution = prev[j - 1] + (a[i - 1] != b[j - 1]);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            638,
+            638
+          ],
+          "snippet": "cur[j] = std::min({substitution, prev[j] + 1, cur[j - 1] + 1});"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            652,
+            652
+          ],
+          "snippet": "if (pos < 0 || l_seq <= 0 || (flag & (0x4 | 0x100 | 0x200 | 0x400 | 0x800))) return;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            693,
+            700
+          ],
+          "snippet": "if (qs < end_trim || qe <= qs || qe > l_seq - end_trim) continue;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            701,
+            701
+          ],
+          "snippet": "int dr = edit_distance_banded(query, it->ref_haplotype);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            702,
+            702
+          ],
+          "snippet": "int da = edit_distance_banded(query, it->alt_haplotype);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            703,
+            705
+          ],
+          "snippet": "if (da < dr) sat_inc16(it->evidence.alt);"
+        }
+      ]
+    },
+    {
+      "id": "snv_candidates",
+      "title": "Select SNV alleles",
+      "detail": "Require 2–4 supporting reads and 14–20 % ALT by platform and depth; check mapping support.",
+      "methods": [],
+      "condition": null,
+      "drops": "SNVs failing evidence gates",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            298,
+            299
+          ],
+          "snippet": "make_snv_calls(calls);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            710,
+            716
+          ],
+          "snippet": "if (n < 2) continue;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            516,
+            537
+          ],
+          "snippet": "if (k < min_count || af < min_af) return false;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            537,
+            537
+          ],
+          "snippet": "if (good < need_good && !(k >= 4 && af >= 0.30)) return false;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            720,
+            720
+          ],
+          "snippet": "std::sort(order.begin(), order.end(), [&](int a, int b) { return x.count[a] > x.count[b]; });"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            723,
+            723
+          ],
+          "snippet": "if (pass_candidate(x.count[a], x.good_map[a], n, false)) alts.push_back(a);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            725,
+            725
+          ],
+          "snippet": "if (alts.empty()) continue;"
+        }
+      ]
+    },
+    {
+      "id": "merge_snvs",
+      "title": "Merge SNV alternatives",
+      "detail": "Keep up to two ALTs in one record; the second needs ≥2 reads and ≥20 % of site depth.",
+      "methods": [
+        "representation_and_merging/site_resolution/multiallelic_record_merging"
+      ],
+      "condition": "If SNVs",
+      "drops": "excess or weak secondary ALTs",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            726,
+            726
+          ],
+          "snippet": "if (alts.size() > 2) alts.resize(2);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            729,
+            730
+          ],
+          "snippet": "if (alts.size() == 2 && (x.count[alts[1]] < 2 ||"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            730,
+            730
+          ],
+          "snippet": "double(x.count[alts[1]]) / n < 0.20)) alts.resize(1);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            738,
+            742
+          ],
+          "snippet": "if (i) c.alt.push_back(',');"
+        }
+      ]
+    },
+    {
+      "id": "snv_genotypes",
+      "title": "Assign SNV genotypes",
+      "detail": "Call 1/1 at 82/78/74 % ALT (Illumina/PacBio/ONT), else 0/1; two ALTs give 1/2. Score count-based QUAL.",
+      "methods": [],
+      "condition": "If SNVs",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            498,
+            502
+          ],
+          "snippet": "if (platform_ == \"ONT\") return 74;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            500,
+            500
+          ],
+          "snippet": "if (platform_ == \"PACBIO\") return 78;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            743,
+            743
+          ],
+          "snippet": "if (alts.size() == 2 && x.count[alts[1]] * 100 >= n * 20) c.gt = \"1/2\";"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            744,
+            744
+          ],
+          "snippet": "else c.gt = (top * 100 >= n * hom_alt_threshold()) ? \"1/1\" : \"0/1\";"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            745,
+            745
+          ],
+          "snippet": "c.qual = quality_score(top, n, false);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            571,
+            576
+          ],
+          "snippet": "double ll0 = k * std::log(e) + std::max(0, n - k) * std::log(1.0 - e);"
+        }
+      ]
+    },
+    {
+      "id": "select_indels",
+      "title": "Retain indels at each anchor",
+      "detail": "Reapply evidence gates; keep the two best-supported indels per anchor as separate biallelic records.",
+      "methods": [],
+      "condition": "If indels",
+      "drops": "indels beyond the top two",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            299,
+            299
+          ],
+          "snippet": "make_indel_calls(calls);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            757,
+            759
+          ],
+          "snippet": "if (pass_indel_candidate(k, e, n))"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            761,
+            764
+          ],
+          "snippet": "return a.e.count > b.e.count;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            772,
+            772
+          ],
+          "snippet": "if (at_site++ >= 2) continue;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            778,
+            779
+          ],
+          "snippet": "c.alt = c.ref + decode_bases(it.k.sequence, len);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            781,
+            783
+          ],
+          "snippet": "c.ref = ref_.substr(c.pos, static_cast<size_t>(len) + 1);"
+        }
+      ]
+    },
+    {
+      "id": "indel_genotypes",
+      "title": "Assign indel genotypes",
+      "detail": "Call 1/1 at 72 % short/70 % long; ≥4 non-tie votes, ≥2 ALT use mean local/CIGAR ≥76 %; else 0/1.",
+      "methods": [
+        "genotype_model/rule_based_genotyping/allele_fraction_rule"
+      ],
+      "condition": "If indels",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            504,
+            512
+          ],
+          "snippet": "if (platform_ == \"ONT\") return 70;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            510,
+            510
+          ],
+          "snippet": "if (platform_ == \"PACBIO\") return 70;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            785,
+            788
+          ],
+          "snippet": "bool hom_alt = int(it.e.count) * 100 >= it.depth * indel_hom_alt_threshold();"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            792,
+            792
+          ],
+          "snippet": "if (lr + la >= 4 && la >= 2) {"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            793,
+            795
+          ],
+          "snippet": "hom_alt = 0.5 * (local_af + cigar_af) >= 0.76;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            798,
+            798
+          ],
+          "snippet": "c.gt = hom_alt ? \"1/1\" : \"0/1\";"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            799,
+            799
+          ],
+          "snippet": "c.qual = quality_score(it.e.count, it.depth, true);"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Sort and write variant calls",
+      "detail": "Sort, remove exact duplicates, and write GT:DP:AD, AF and QUAL; emit a NoData record if no calls.",
+      "methods": [],
+      "condition": null,
+      "drops": "exact duplicate records",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "caller.cpp",
+          "lines": [
+            284,
+            286
+          ],
+          "snippet": "std::ofstream out(path);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            300,
+            309
+          ],
+          "snippet": "if (a.pos != b.pos) return a.pos < b.pos;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            302,
+            302
+          ],
+          "snippet": "if (a.ref.size() != b.ref.size()) return a.ref.size() < b.ref.size();"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            303,
+            303
+          ],
+          "snippet": "return a.alt < b.alt;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            307,
+            309
+          ],
+          "snippet": "calls.erase(std::unique(calls.begin(), calls.end(), [](const Call &a, const Call &b) {"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            308,
+            308
+          ],
+          "snippet": "return a.pos == b.pos && a.ref == b.ref && a.alt == b.alt;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            312,
+            320
+          ],
+          "snippet": "out << \"chr20\\t\" << (c.pos + 1) << \"\\t.\\t\" << c.ref << '\\t' << c.alt"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            317,
+            317
+          ],
+          "snippet": "<< (c.depth ? double(c.ad_alt[i]) / c.depth : 0.0);"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            319,
+            319
+          ],
+          "snippet": "out << \"\\tGT:DP:AD\\t\" << c.gt << ':' << c.depth << ':' << c.ad_ref;"
+        },
+        {
+          "file": "caller.cpp",
+          "lines": [
+            323,
+            325
+          ],
+          "snippet": "out << \"chr20\\t1\\t.\\t\" << ref_[0] << \"\\t.\\t0\\tNoData\\tDP=0;AF=.\\tGT:DP:AD\\t0/0:0:0\\n\";"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "load"
+    ],
+    [
+      "pileup"
+    ],
+    [
+      "normalize"
+    ],
+    [
+      "indel_candidates"
+    ],
+    [
+      "haplotypes"
+    ],
+    [
+      "realign"
+    ],
+    [
+      "snv_candidates"
+    ],
+    [
+      "merge_snvs"
+    ],
+    [
+      "snv_genotypes"
+    ],
+    [
+      "select_indels"
+    ],
+    [
+      "indel_genotypes"
+    ],
+    [
+      "write"
+    ]
+  ],
+  "loops": [],
+  "bypass": [],
+  "outputs": [
+    {
+      "id": "variants",
+      "label": "Variants",
+      "format": "VCF v4.2"
+    }
+  ]
+}

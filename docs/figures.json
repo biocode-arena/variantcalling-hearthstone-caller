@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Load chr20 and platform",
+    "Filter and count bases",
+    "Normalize and tally indels",
+    "Screen indel candidates",
+    "Build local allele sequences",
+    "Compare spanning read slices",
+    "Select SNV alleles",
+    "Merge SNV alternatives",
+    "Assign SNV genotypes",
+    "Retain indels at each anchor",
+    "Assign indel genotypes",
+    "Sort and write variant calls"
+  ],
+  "tool": "Hearthstone Caller",
+  "category": "variantcalling",
+  "ontology_task": "variantcalling",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 27,
+  "tool_method_count": 6,
+  "ontology_outside_count": 1,
+  "ontology_alt": "Hearthstone Caller ranks 10 of 16 in variantcalling (Combined 81.6, SOTA baseline 81.4). It uses 6 ontology methods; 1 is outside the reference library (1 published in field)."
+}
