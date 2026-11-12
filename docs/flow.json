@@ -423,7 +423,7 @@
     {
       "id": "realign",
       "title": "Compare spanning read slices",
-      "detail": "Rescan BAM; strict unit-cost edit-distance wins vote for each allele; band = |length gap|+10 (18 ONT).",
+      "detail": "Rescan BAM; vote for the allele with lower unit-cost edit distance; band = |length gap|+10 (18 ONT).",
       "methods": [
         "local_haplotype_construction/local_realignment/realignment_to_candidate_haplotypes"
       ],
@@ -738,7 +738,7 @@
     {
       "id": "indel_genotypes",
       "title": "Assign indel genotypes",
-      "detail": "Call 1/1 at 72 % short/70 % long; ≥4 non-tie votes, ≥2 ALT use mean local/CIGAR ≥76 %; else 0/1.",
+      "detail": "1/1 at 72 % short/70 % long; if ≥4 non-tie votes, ≥2 ALT, use mean local/CIGAR ALT fractions ≥76 %; else 0/1.",
       "methods": [
         "genotype_model/rule_based_genotyping/allele_fraction_rule"
       ],

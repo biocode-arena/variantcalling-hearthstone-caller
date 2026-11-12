@@ -22,13 +22,12 @@ Rank 10 of 16 in the variantcalling Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How Hearthstone Caller works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-The C++ caller reads FASTA and streams BAM through zlib.
-Platform-specific quality and read-end filters feed four-base pileups and indel counts stratified by mapping quality, orientation and base quality.
-CIGAR insertions up to 31 bases and deletions up to 63 bases are left-normalized and screened by support and allele fraction.
-A second BAM pass compares spanning read segments with reference and alternate haplotypes using banded edit distance.
-Local alignment votes refine only indel zygosity; candidate acceptance and QUAL remain based on CIGAR counts.
-SNV genotypes follow allele-fraction rules and can include two alternates.
-The caller writes sorted VCF records with GT:DP:AD and a platform-specific likelihood-ratio QUAL score.
+- Count alleles by mapping quality, orientation and base quality after platform-specific quality and read-end filters
+- Left-normalize CIGAR insertions up to 31 bases and deletions up to 63 bases
+- Compare spanning reads with reference and alternate haplotypes using banded edit distance in a second BAM pass
+- Refine only indel zygosity from alignment votes, keeping candidate acceptance and QUAL based on CIGAR counts
+- Assign SNV genotypes with up to two alternates using rules based on allele fractions
+- Write a sorted VCF with GT:DP:AD and QUAL based on platform-specific likelihood ratios
 
 ## Design compared with established tools
 

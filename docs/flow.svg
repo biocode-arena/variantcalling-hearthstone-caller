@@ -60,7 +60,7 @@
 <rect x="16" y="734" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
 <text x="28" y="753.96" font-size="11" fill="#56657a" font-weight="600">Local haplotype construction · If flanks</text>
 <text x="28" y="776.04" font-size="14" fill="#202c3a" font-weight="600">Compare spanning read slices</text>
-<text x="28" y="796.32" font-size="12" fill="#56657a">Rescan BAM; strict unit-cost edit-distance wins vote for each allele;</text>
+<text x="28" y="796.32" font-size="12" fill="#56657a">Rescan BAM; vote for the allele with lower unit-cost edit distance;</text>
 <text x="28" y="811.32" font-size="12" fill="#56657a">band = |length gap|+10 (18 ONT).</text>
 </g>
 <g data-stage="snv_candidates">
@@ -98,8 +98,8 @@
 <rect x="28" y="1344" width="8" height="8" transform="rotate(45 32 1348)" fill="#D55E00"/>
 <text x="40" y="1351.96" font-size="11" fill="#56657a" font-weight="600">Genotype model · If indels</text>
 <text x="28" y="1374.04" font-size="14" fill="#202c3a" font-weight="600">Assign indel genotypes</text>
-<text x="28" y="1394.32" font-size="12" fill="#56657a">Call 1/1 at 72 % short/70 % long; ≥4 non-tie votes, ≥2 ALT use mean</text>
-<text x="28" y="1409.32" font-size="12" fill="#56657a">local/CIGAR ≥76 %; else 0/1.</text>
+<text x="28" y="1394.32" font-size="12" fill="#56657a">1/1 at 72 % short/70 % long; if ≥4 non-tie votes, ≥2 ALT, use mean</text>
+<text x="28" y="1409.32" font-size="12" fill="#56657a">local/CIGAR ALT fractions ≥76 %; else 0/1.</text>
 </g>
 <g data-stage="write">
 <rect x="16" y="1445" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
